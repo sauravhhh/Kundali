@@ -1,0 +1,166 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kundali — Free Janam Kundali Generator</title><meta name="description" content="Generate your Vedic Janam Kundali chart with lagna, rashi, nakshatra, planet positions and Vimshottari dasha. Download or print.">
+<meta property="og:title" content="Kundali Generator"><meta property="og:description" content="North Indian kundali chart, planets and dasha — free, in your browser.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%237c2d12'/><path d='M50 8 L92 50 L50 92 L8 50Z M8 8 L92 92 M92 8 L8 92' stroke='%23fbbf24' stroke-width='5' fill='none'/></svg>">
+<style>
+*{box-sizing:border-box}html,body{overflow-x:hidden}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fffaf0;color:#1c1917}
+header{position:sticky;top:0;background:rgba(255,250,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid #fed7aa;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.logo{font-weight:800;font-size:20px;color:#7c2d12}.logo span{color:#d97706}
+main{max-width:980px;margin:auto;padding:18px 14px 50px}
+.hero{text-align:center;padding:18px 6px 8px}.hero h1{font-family:Georgia,serif;font-size:clamp(28px,6vw,44px);margin:6px 0;color:#431407}.hero p{color:#57534e;margin:0}
+.grid>*{min-width:0}.grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px}@media(min-width:820px){.grid{grid-template-columns:360px 1fr}}
+.card{background:#fff;border:1px solid #fed7aa;border-radius:18px;padding:18px;box-shadow:0 8px 30px rgba(124,45,18,.07)}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px;color:#44403c}
+input,select{width:100%;padding:12px;border:1px solid #d6d3d1;border-radius:11px;font-size:16px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:750;cursor:pointer}
+.primary{background:#c2410c;color:#fff;width:100%;margin-top:18px}.ghost{background:#ffedd5;color:#7c2d12}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.chip{background:#fff7ed;border:1px solid #fed7aa;border-radius:13px;padding:11px}.chip small{display:block;color:#78716c}.chip b{font-size:16px;color:#431407}
+#chart{width:100%;max-width:520px;display:block;margin:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 7px;border-bottom:1px solid #f5f5f4;text-align:left}th{color:#78716c;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+h2{font-family:Georgia,serif;color:#431407;margin:4px 0 10px}h3{color:#7c2d12}
+.note{font-size:13px;color:#57534e;line-height:1.55}.err{color:#b91c1c;font-weight:650;min-height:20px}
+.dasha{display:grid;gap:8px}.dasha div{display:flex;justify-content:space-between;background:#fff7ed;padding:10px 12px;border-radius:10px}.dasha .now{background:#ffedd5;border:1px solid #fdba74;font-weight:750}
+footer{text-align:center;color:#78716c;font-size:13px;padding:24px}
+@media print{header,.formcard,.actions,.hero,footer{display:none!important}body{background:#fff}main{padding:0}.grid{display:block}.card{border:0;box-shadow:none}}
+</style></head><body>
+<header><div class="logo">◆ Kundali<span>.</span></div><button class="ghost" onclick="document.getElementById('name').focus()">Generate</button></header>
+<main>
+<section class="hero"><div style="font-size:30px">🪔</div><h1>Your Janam Kundali</h1><p>North Indian chart · Lagna · Rashi · Nakshatra · Dasha</p></section>
+<div class="grid">
+<section class="card formcard"><h2>Birth details</h2>
+<label>Name</label><input id="name" placeholder="Full name" autocomplete="name">
+<div class="row"><div><label>Date of birth</label><input id="dob" type="date"></div><div><label>Birth time</label><input id="tob" type="time"></div></div>
+<label>Birth place</label><select id="place"></select>
+<div class="row"><div><label>Latitude</label><input id="lat" type="number" step="0.0001"></div><div><label>Longitude</label><input id="lon" type="number" step="0.0001"></div></div>
+<label>Timezone offset (hours from UTC)</label><input id="tz" type="number" step="0.25" value="5.5">
+<p class="err" id="err"></p>
+<button class="primary" id="gen">Generate Kundali</button>
+<p class="note">Everything calculates in your browser. Nothing is uploaded.</p>
+</section>
+<section class="card" id="result">
+<h2 id="title">Kundali chart</h2><p class="note" id="subtitle">Enter birth details and generate.</p>
+<div class="chips" id="chips"></div>
+<div id="chartWrap"></div>
+<div class="actions"><button class="ghost" id="png">Download image</button><button class="ghost" id="pdf">Print / PDF</button><button class="ghost" id="share">Share</button></div>
+<h3>Planet positions</h3><div style="overflow:auto"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<h3>Vimshottari Mahadasha</h3><div class="dasha" id="dasha"></div>
+<h3>How it is calculated</h3><p class="note">Approximate astronomical calculation in your browser: Sun and Moon from standard low-precision formulae, planets from Keplerian orbital elements, mean Rahu/Ketu, Lahiri ayanamsa for sidereal (Vedic) longitudes, and lagna from birth time, latitude and longitude. Results are usually within about a degree, but can differ from professional ephemeris software near sign, nakshatra or lagna boundaries. For important decisions, verify with a professional astrologer/ephemeris. This is for information and entertainment, not a guarantee of outcomes.</p>
+</section></div></main>
+<footer>Kundali · Free Vedic chart generator</footer>
+<script>
+const $=id=>document.getElementById(id);
+const SIGNS=["Mesha (Aries)","Vrishabha (Taurus)","Mithuna (Gemini)","Karka (Cancer)","Simha (Leo)","Kanya (Virgo)","Tula (Libra)","Vrishchika (Scorpio)","Dhanu (Sagittarius)","Makara (Capricorn)","Kumbha (Aquarius)","Meena (Pisces)"];
+const SHORT=["Mesha","Vrishabha","Mithuna","Karka","Simha","Kanya","Tula","Vrishchika","Dhanu","Makara","Kumbha","Meena"];
+const NAK=["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
+const PLACES=[["Guwahati, Assam",26.1445,91.7362],["Jagiroad, Assam",26.1167,92.2333],["Dispur, Assam",26.1433,91.7898],["Delhi",28.6139,77.209],["Mumbai",19.076,72.8777],["Kolkata",22.5726,88.3639],["Chennai",13.0827,80.2707],["Bengaluru",12.9716,77.5946],["Hyderabad",17.385,78.4867],["Pune",18.5204,73.8567],["Ahmedabad",23.0225,72.5714],["Jaipur",26.9124,75.7873],["Lucknow",26.8467,80.9462],["Patna",25.5941,85.1376],["Bhopal",23.2599,77.4126],["Indore",22.7196,75.8577],["Nagpur",21.1458,79.0882],["Surat",21.1702,72.8311],["Kochi",9.9312,76.2673],["Thiruvananthapuram",8.5241,76.9366],["Bhubaneswar",20.2961,85.8245],["Ranchi",23.3441,85.3096],["Raipur",21.2514,81.6296],["Dehradun",30.3165,78.0322],["Chandigarh",30.7333,76.7794],["Shillong",25.5788,91.8933],["Imphal",24.817,93.9368],["Agartala",23.8315,91.2868],["Aizawl",23.7271,92.7176],["Kohima",25.6751,94.1086],["Itanagar",27.0844,93.6053],["Gangtok",27.3389,88.6065],["Dhaka, Bangladesh",23.8103,90.4125],["Kathmandu, Nepal",27.7103,85.324],["Custom latitude / longitude",26.1445,91.7362]];
+PLACES.forEach((p,i)=>{let o=document.createElement('option');o.value=i;o.textContent=p[0];$('place').appendChild(o)});
+function setPlace(){let p=PLACES[$('place').value];$('lat').value=p[1];$('lon').value=p[2]}
+$('place').onchange=setPlace;setPlace();
+const norm=x=>((x%360)+360)%360, rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI;
+function jd(date){return date.getTime()/86400000+2440587.5}
+function sunMoon(J){
+ const T=(J-2451545)/36525;
+ let L0=norm(280.46646+T*(36000.76983+0.0003032*T)), M=357.52911+T*(35999.05029-0.0001537*T);
+ let C=(1.914602-T*(0.004817+0.000014*T))*Math.sin(rad(M))+(0.019993-0.000101*T)*Math.sin(rad(2*M))+0.000289*Math.sin(rad(3*M));
+ let sun=norm(L0+C-0.00569);
+ let Lp=norm(218.3165+481267.8813*T), D=297.8502+445267.1115*T, Mp=134.9634+477198.8676*T, F=93.2721+483202.0175*T;
+ let moon=norm(Lp+6.289*Math.sin(rad(Mp))+1.274*Math.sin(rad(2*D-Mp))+0.658*Math.sin(rad(2*D))+0.214*Math.sin(rad(2*Mp))-0.186*Math.sin(rad(M))-0.114*Math.sin(rad(2*F)));
+ return{sun,moon};
+}
+// Keplerian elements a,e,I,L,longPeri,longNode + rates per century (JPL approx)
+const EL={
+ Mercury:[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593,0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081],
+ Venus:[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255,0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418],
+ Earth:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0,0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0],
+ Mars:[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891,0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343],
+ Jupiter:[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106],
+ Saturn:[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794]};
+function helio(name,J){let e=EL[name],T=(J-2451545)/36525;
+ let a=e[0]+e[6]*T,ec=e[1]+e[7]*T,I=e[2]+e[8]*T,L=norm(e[3]+e[9]*T),peri=e[4]+e[10]*T,node=e[5]+e[11]*T;
+ let w=peri-node,M=norm(L-peri),E=M+deg(ec)*Math.sin(rad(M));
+ for(let i=0;i<8;i++)E=E-(E-deg(ec)*Math.sin(rad(E))-M)/(1-ec*Math.cos(rad(E)));
+ let xp=a*(Math.cos(rad(E))-ec),yp=a*Math.sqrt(1-ec*ec)*Math.sin(rad(E));
+ let cw=Math.cos(rad(w)),sw=Math.sin(rad(w)),cO=Math.cos(rad(node)),sO=Math.sin(rad(node)),ci=Math.cos(rad(I)),si=Math.sin(rad(I));
+ return{x:(cw*cO-sw*sO*ci)*xp+(-sw*cO-cw*sO*ci)*yp,y:(cw*sO+sw*cO*ci)*xp+(-sw*sO+cw*cO*ci)*yp,z:(sw*si)*xp+(cw*si)*yp};}
+function planetLon(name,J){let p=helio(name,J),e=helio('Earth',J);return norm(deg(Math.atan2(p.y-e.y,p.x-e.x)))}
+function ascendant(J,lat,lon){
+ let T=(J-2451545)/36525,gmst=norm(280.46061837+360.98564736629*(J-2451545)+0.000387933*T*T);
+ let lst=norm(gmst+lon),eps=23.4392911-0.0000004*(J-2451545);
+ let y=-Math.cos(rad(lst)),x=Math.sin(rad(lst))*Math.cos(rad(eps))+Math.tan(rad(lat))*Math.sin(rad(eps));
+ return norm(deg(Math.atan2(y,x))+180);
+}
+let last=null;
+function fmtDeg(d){let x=d%30,di=Math.floor(x),m=Math.floor((x-di)*60);return di+"°"+String(m).padStart(2,'0')+"′"}
+function nakOf(lon){let i=Math.floor(norm(lon)/(360/27));return{name:NAK[i],pada:Math.floor((norm(lon)%(360/27))/(360/108))+1,index:i}}
+function chartSVG(lagnaSign,planets,name){
+ // North Indian fixed house centres in 400x400
+ const C=[[200,105],[105,55],[55,105],[105,200],[55,295],[105,345],[200,295],[295,345],[345,295],[295,200],[345,105],[295,55]];
+ let houses=Array.from({length:12},()=>[]);
+ planets.forEach(p=>houses[(p.sign-lagnaSign+12)%12].push(p.abbr));
+ let s=`<svg id="chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="North Indian kundali chart">
+ <rect x="4" y="4" width="392" height="392" fill="#fff7ed" stroke="#7c2d12" stroke-width="3"/>
+ <path d="M4 4 L396 396 M396 4 L4 396 M200 4 L396 200 L200 396 L4 200 Z" fill="none" stroke="#c2410c" stroke-width="2"/>`;
+ C.forEach((c,i)=>{let sign=(lagnaSign+i)%12;
+  s+=`<text x="${c[0]}" y="${c[1]-22}" text-anchor="middle" font-size="13" fill="#9a3412" font-weight="700">${sign+1}</text>`;
+  houses[i].forEach((a,j)=>{s+=`<text x="${c[0]}" y="${c[1]+j*17}" text-anchor="middle" font-size="14" font-weight="700" fill="#431407">${a}</text>`});
+  if(i===0)s+=`<text x="${c[0]}" y="${c[1]+houses[i].length*17+4}" text-anchor="middle" font-size="11" fill="#78716c">Lagna</text>`;
+ });
+ s+=`</svg>`;return s;
+}
+const DASHA=[["Ketu",7],["Shukra (Venus)",20],["Surya (Sun)",6],["Chandra (Moon)",10],["Mangal (Mars)",7],["Rahu",18],["Guru (Jupiter)",16],["Shani (Saturn)",19],["Budh (Mercury)",17]];
+function dasha(moonLon,birth){
+ let nak=nakOf(moonLon),lords=["Ketu","Shukra (Venus)","Surya (Sun)","Chandra (Moon)","Mangal (Mars)","Rahu","Guru (Jupiter)","Shani (Saturn)","Budh (Mercury)"];
+ let startIdx=nak.index%9,frac=((moonLon%(360/27))/(360/27));
+ let out=[],cursor=new Date(birth);
+ for(let k=0;k<9;k++){let d=DASHA[(startIdx+k)%9],years=k===0?d[1]*(1-frac):d[1];
+  let end=new Date(cursor.getTime()+years*365.2425*86400000);
+  out.push({lord:d[0],start:new Date(cursor),end,balance:k===0});cursor=end;}
+ return out;
+}
+function generate(){
+ $('err').textContent='';
+ if(!$('dob').value||!$('tob').value){$('err').textContent='Please enter date and time of birth.';return}
+ let tz=parseFloat($('tz').value||5.5),lat=parseFloat($('lat').value),lon=parseFloat($('lon').value);
+ let local=new Date($('dob').value+'T'+$('tob').value+':00Z');
+ let utc=new Date(local.getTime()-tz*3600000),J=jd(utc);
+ let ayan=23.857+0.013969*(utc.getUTCFullYear()-2000+(utc.getUTCMonth())/12);
+ let sm=sunMoon(J);
+ let T=(J-2451545)/36525,rahu=norm(125.04452-1934.136261*T);
+ let raw=[["Surya (Sun)","Su",sm.sun],["Chandra (Moon)","Mo",sm.moon],["Mangal (Mars)","Ma",planetLon('Mars',J)],["Budh (Mercury)","Me",planetLon('Mercury',J)],["Guru (Jupiter)","Ju",planetLon('Jupiter',J)],["Shukra (Venus)","Ve",planetLon('Venus',J)],["Shani (Saturn)","Sa",planetLon('Saturn',J)],["Rahu","Ra",rahu],["Ketu","Ke",norm(rahu+180)]];
+ let lagna=norm(ascendant(J,lat,lon)-ayan),lagnaSign=Math.floor(lagna/30);
+ let planets=raw.map(p=>{let lonS=norm(p[2]-ayan),sign=Math.floor(lonS/30);return{name:p[0],abbr:p[1],lon:lonS,sign,house:(sign-lagnaSign+12)%12+1,nak:nakOf(lonS)}});
+ let moon=planets[1],name=$('name').value.trim()||'Your';
+ $('title').textContent=name+' — Kundali';
+ $('subtitle').textContent=`${$('dob').value} · ${$('tob').value} · ${PLACES[$('place').value][0]} · Lahiri ayanamsa ${ayan.toFixed(2)}°`;
+ $('chips').innerHTML=[["Lagna",SIGNS[lagnaSign]+" "+fmtDeg(lagna)],["Rashi (Moon sign)",SIGNS[moon.sign]],["Nakshatra",moon.nak.name+" · Pada "+moon.nak.pada],["Sun sign",SIGNS[planets[0].sign]]].map(c=>`<div class="chip"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('');
+ $('chartWrap').innerHTML=chartSVG(lagnaSign,planets,name);
+ $('tbody').innerHTML=planets.map(p=>`<tr><td><b>${p.abbr}</b> ${p.name}</td><td>${SHORT[p.sign]}</td><td>${fmtDeg(p.lon)}</td><td>${p.house}</td><td>${p.nak.name} ${p.nak.pada}</td></tr>`).join('');
+ let ds=dasha(moon.lon,utc),now=new Date();
+ $('dasha').innerHTML=ds.map(d=>`<div class="${now>=d.start&&now<d.end?'now':''}"><span>${d.lord}${d.balance?' (balance)':''}${now>=d.start&&now<d.end?' · current':''}</span><span>${d.start.getFullYear()} – ${d.end.getFullYear()}</span></div>`).join('');
+ last={name,lagnaSign,planets,lagna,moon};
+ $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('gen').onclick=generate;
+$('pdf').onclick=()=>{if(!last)generate();setTimeout(()=>window.print(),50)};
+$('png').onclick=()=>{
+ if(!last)generate();if(!last)return;
+ let svg=document.querySelector('#chart');let xml=new XMLSerializer().serializeToString(svg);
+ let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=1000;c.height=1250;let x=c.getContext('2d');
+  x.fillStyle='#fffaf0';x.fillRect(0,0,1000,1250);x.fillStyle='#431407';x.font='bold 44px Georgia';x.textAlign='center';
+  x.fillText(last.name+' — Kundali',500,70);x.font='26px system-ui';x.fillStyle='#57534e';
+  x.fillText('Lagna: '+SIGNS[last.lagnaSign]+' · Rashi: '+SIGNS[last.moon.sign],500,115);
+  x.fillText('Nakshatra: '+last.moon.nak.name+' Pada '+last.moon.nak.pada,500,152);
+  x.drawImage(img,100,180,800,800);x.font='22px system-ui';x.fillText('sauravhhh.com/Kundali',500,1060);
+  let a=document.createElement('a');a.download=(last.name||'kundali').replace(/\s+/g,'-')+'-kundali.png';a.href=c.toDataURL('image/png');a.click();};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+};
+$('share').onclick=async()=>{let t='Generate your free Janam Kundali: https://sauravhhh.com/Kundali/';
+ if(navigator.share)try{await navigator.share({title:'Kundali',text:t,url:'https://sauravhhh.com/Kundali/'})}catch(e){}
+ else{await navigator.clipboard.writeText(t);$('share').textContent='Link copied ✓';setTimeout(()=>$('share').textContent='Share',1600)}};
+// sample on load so chart is visible
+$('name').value='';$('dob').value='2000-01-01';$('tob').value='12:00';generate();window.scrollTo(0,0);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
